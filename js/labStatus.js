@@ -6,12 +6,18 @@ async function updateLabStatus() {
     if (!logo || !LAB_STATUS_URL) return;
 
     try {
-        const response = await fetch(LAB_STATUS_URL, { cache: "no-store" });
+        const response = await fetch(LAB_STATUS_URL, { cache: "no-store", signal: AbortSignal.timeout(5000) });
         if (!response.ok) throw new Error("Status unavailable");
         const data = await response.json();
-        logo.src = data.inLab === true ? "img/favicon_online.png" : "img/favicon.png";
+        const image = data.inLab === true ? "img/favicon_online.png" : "img/favicon.png";
+        const preload = new Image();
+        preload.src = image;
+        await preload.decode();
+        logo.src = image;
     } catch {
         logo.src = "img/favicon.png";
+    } finally {
+        logo.style.visibility = "visible";
     }
 }
 
