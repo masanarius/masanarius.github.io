@@ -16,8 +16,6 @@ async function updateLabStatus() {
         logo.src = image;
     } catch {
         logo.src = "img/favicon.png";
-    } finally {
-        logo.style.visibility = "visible";
     }
 }
 
