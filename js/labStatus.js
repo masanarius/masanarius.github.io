@@ -21,4 +21,3 @@ async function updateLabStatus() {
 }
 
 updateLabStatus();
-setInterval(updateLabStatus, 15000);
