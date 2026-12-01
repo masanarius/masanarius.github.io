@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crystal</title>
+    <link rel="icon" href="img/favicon.png" type="image/png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .scene { width: min(90vw, 600px); position: relative; }
+        .scene img { display: block; width: 100%; height: auto; }
+        .crystal-tint { position: absolute; left: 27.7%; top: 5%; width: 42.7%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
+        .crystal-tint.in-lab { background: radial-gradient(circle at 40% 32%, rgba(100,220,205,.24), rgba(10,155,145,.58)); mix-blend-mode: multiply; }
+    </style>
+</head>
+<body class="bg-white text-gray-800 font-sans">
+    <header class="p-6 border-b flex justify-between items-center">
+        <a href="index.html" class="flex items-center space-x-2">
+            <img src="img/favicon.png" alt="Logo" class="w-6 h-6">
+            <span class="font-bold text-lg">Masanari Ichikawa</span>
+        </a>
+        <nav class="hidden md:flex gap-6 text-sm text-gray-600 items-center">
+            <a href="about.html" class="hover:text-black">About</a>
+            <a href="works.html" class="hover:text-black">Works</a>
+            <button id="langToggle" onclick="toggleLang()" class="lang-toggle rounded border border-gray-400 px-3 py-1 text-sm hover:bg-gray-100 transition-colors">English</button>
+        </nav>
+        <div class="md:hidden relative">
+            <button onclick="document.getElementById('menu').classList.toggle('hidden')" class="text-2xl" aria-label="メニュー">☰</button>
+            <div id="menu" class="hidden absolute right-0 mt-2 w-40 bg-white border rounded shadow p-4 space-y-2 text-sm z-10">
+                <a href="about.html" class="block">About</a>
+                <a href="works.html" class="block">Works</a>
+                <hr class="my-2 border-t border-gray-300">
+                <button onclick="toggleLang()" id="langToggleMobile" class="lang-toggle block text-left text-sm text-gray-600 hover:text-black">English</button>
+            </div>
+        </div>
+    </header>
+    <main class="min-h-[calc(100vh-5rem)] flex items-center justify-center px-6 py-12">
+        <div class="scene"><img src="img/crystal-cushion.png" alt="座布団に載った水晶玉"><div class="crystal-tint" id="crystal" aria-hidden="true"></div></div>
+    </main>
+    <script src="js/langToggle.js" defer></script>
+    <script>
+        fetch('https://lab-status.masanarius.workers.dev/status', { cache: 'no-store' })
+            .then(response => { if (!response.ok) throw new Error('Status unavailable'); return response.json(); })
+            .then(data => document.getElementById('crystal').classList.toggle('in-lab', data.inLab === true))
+            .catch(() => {});
+    </script>
+</body>
+</html>
