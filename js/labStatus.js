@@ -14,8 +14,9 @@ async function updateLabStatus() {
         preload.src = image;
         await preload.decode();
         logo.src = image;
+        try { localStorage.setItem('lab-logo', data.inLab === true ? 'online' : 'offline'); } catch {}
     } catch {
-        logo.src = "img/favicon.png";
+        // 通信エラー時は直前に表示していた画像を維持する。
     }
 }
 
