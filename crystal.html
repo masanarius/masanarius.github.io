@@ -10,7 +10,8 @@
         .scene { width: min(90vw, 600px); position: relative; }
         .scene img { display: block; width: 100%; height: auto; }
         .crystal-tint { position: absolute; left: 27.7%; top: 5%; width: 42.7%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; }
-        .crystal-tint.in-lab { background: radial-gradient(circle at 40% 32%, rgba(100,220,205,.24), rgba(10,155,145,.58)); mix-blend-mode: multiply; }
+        .crystal-tint.in-lab { background: radial-gradient(circle at 40% 32%, rgba(255,197,110,.28), rgba(226,113,25,.65)); mix-blend-mode: multiply; }
+        .crystal-tint.in-tokoha { background: radial-gradient(circle at 40% 32%, rgba(145,225,150,.28), rgba(37,150,79,.65)); mix-blend-mode: multiply; }
     </style>
 </head>
 <body class="bg-white text-gray-800 font-sans">
@@ -41,7 +42,11 @@
     <script>
         fetch('https://lab-status.masanarius.workers.dev/status', { cache: 'no-store' })
             .then(response => { if (!response.ok) throw new Error('Status unavailable'); return response.json(); })
-            .then(data => document.getElementById('crystal').classList.toggle('in-lab', data.inLab === true))
+            .then(data => {
+                const crystal = document.getElementById('crystal');
+                crystal.classList.toggle('in-lab', data.status === 'lab' || data.inLab === true);
+                crystal.classList.toggle('in-tokoha', data.status === 'tokoha');
+            })
             .catch(() => {});
     </script>
 </body>
