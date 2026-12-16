@@ -6,54 +6,62 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Poster Download</title>
     <script src="https://cdn.tailwindcss.com"></script>
+
     <script>
-        function downloadFile(url) {
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = url.split('/').pop(); // ファイル名はURLから取得
-            document.body.appendChild(link); // Safari対応のため一時的に追加
-            link.click();
-            document.body.removeChild(link);
-        }
+        // 掲載するポスターのファイル名（拡張子なし）
+        const posterName = "HCG2026_P-1-2";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const pngPath = `poster/${posterName}.png`;
+            const pdfPath = `poster/${posterName}.pdf`;
+
+            document.getElementById("poster").src = pngPath;
+            document.getElementById("view-larger").href = pdfPath;
+            document.getElementById("download-pdf").href = pdfPath;
+            document.getElementById("download-pdf").download = `${posterName}.pdf`;
+        });
     </script>
 </head>
 
 <body class="min-h-screen flex items-center justify-center bg-gray-100 p-6">
+
     <div class="max-w-5xl w-full">
         <h1 class="text-4xl font-bold text-center mb-8">Gallery</h1>
 
         <div class="flex flex-col items-center space-y-6">
-            <img src="poster/JCSS2026-P2-40.jpg" alt="Poster" class="shadow-xl max-h-[80vh] w-auto">
 
-            <!-- View Large（PDFを新規タブで表示） -->
-            <button onclick="window.open('poster/JCSS2026-P2-40.pdf', '_blank')"
-                class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow hover:bg-blue-700 transition">
-                View Larger
-            </button>
+            <!-- PNGプレビュー -->
+            <img id="poster" alt="Poster" class="shadow-xl max-h-[80vh] max-w-full w-auto h-auto object-contain">
 
-            <!-- ダウンロードボタン群 -->
-            <div class="flex gap-3">
-                <button onclick="downloadFile('poster/JCSS2026-P2-40.pdf')"
-                    class="px-5 py-2 rounded-lg font-semibold shadow bg-white text-gray-800 border border-gray-300 hover:bg-gray-50 transition">
+            <!-- ボタン群 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 w-full max-w-2xl">
+
+                <!-- PDFを新規タブで表示 -->
+                <a id="view-larger" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center text-center px-6 py-2
+                    bg-white text-gray-700 border border-gray-300
+                    font-semibold rounded-lg hover:bg-gray-50 transition">
+                    View Larger
+                </a>
+
+                <!-- PDFダウンロード -->
+                <a id="download-pdf" class="flex items-center justify-center text-center px-6 py-2
+                    bg-[#1B263B] text-white border border-transparent
+                    font-semibold rounded-lg hover:bg-[#2C3E55] transition">
                     Download PDF
-                </button>
-                <button onclick="downloadFile('poster/JCSS2026-P2-40.jpg')"
-                    class="px-5 py-2 rounded-lg font-semibold shadow bg-white text-gray-800 border border-gray-300 hover:bg-gray-50 transition">
-                    Download PNG
-                </button>
+                </a>
+
+                <!-- 著者のWebサイト -->
+                <a href="https://masanarius.github.io" class="flex items-center justify-center text-center px-6 py-2
+                    bg-white text-gray-700 border border-gray-300
+                    font-semibold rounded-lg hover:bg-gray-50 transition">
+                    Author's Website
+                </a>
+
             </div>
-
-
-            <button onclick="window.location.href='https://masanarius.github.io'"
-                class="px-6 py-2 bg-green-600 text-white font-semibold rounded-lg shadow hover:bg-green-700 transition">
-                Author's Website
-            </button>
-
-
-            <!-- Author Info ボタン -->
 
         </div>
     </div>
+
 </body>
 
 </html>
