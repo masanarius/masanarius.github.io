@@ -282,8 +282,7 @@ function renderSummary(grouped) {
       </div>
       <ul class="w-full max-w-xl space-y-3">${legend}</ul>
     </div>
-    <h2 class="text-xl font-bold mt-10 mb-2">${bilingual('年度別の業績件数', 'Works by fiscal year')}</h2>
-    <p class="text-gray-600 mb-5">${bilingual('年度は4月から翌年3月まで。助成金等は開始年度に1件として集計しています。', 'Fiscal years run from April through March. Funding is counted once in its starting year.')}</p>
+    <h2 class="text-xl font-bold mt-10 mb-5">${bilingual('年度別の業績件数', 'Works by fiscal year')}</h2>
     <div class="text-xs text-gray-600">${bilingual('件数', 'Count')}</div>
     <div class="overflow-x-auto pt-4 pb-14">
       <div class="relative ml-7 h-72 border-l border-gray-300" style="min-width:${years.size * 62}px">
