@@ -117,7 +117,7 @@ function createCard(entry) {
   `;
 }
 
-function createSectionHeading(titles, color, sectionId, count) {
+function createSectionHeading(titles, color, sectionId) {
   const wrapper = document.createElement('div');
   wrapper.className = 'relative pl-4 mt-0 mb-0 text-xl font-bold leading-tight flex items-center scroll-mt-24';
 
@@ -126,7 +126,7 @@ function createSectionHeading(titles, color, sectionId, count) {
   wrapper.appendChild(line);
 
   const heading = document.createElement('h2');
-  heading.className = 'm-0 flex w-full items-center justify-between gap-3';
+  heading.className = 'm-0';
   heading.id = sectionId;
   for (const [lang, text] of Object.entries(titles)) {
     const title = document.createElement('span');
@@ -134,11 +134,6 @@ function createSectionHeading(titles, color, sectionId, count) {
     title.textContent = text;
     heading.appendChild(title);
   }
-
-  const total = document.createElement('span');
-  total.className = `shrink-0 text-${color}-500`;
-  total.textContent = String(count);
-  heading.appendChild(total);
 
   wrapper.appendChild(heading);
   return wrapper;
@@ -168,7 +163,7 @@ function renderCards(data, containerId) {
 
     const sectionWrapper = document.createElement('div');
 
-    const heading = createSectionHeading(sectionHeadings[label], color, sectionId, entries.length);
+    const heading = createSectionHeading(sectionHeadings[label], color, sectionId);
 
     const section = document.createElement('div');
     section.className = 'space-y-6';
@@ -202,7 +197,89 @@ function renderCards(data, containerId) {
     container.appendChild(sectionWrapper);
   });
 
+  renderSummary(grouped);
   applyLang();
+}
+
+function fiscalYear(entry) {
+  const months = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
+  let year = entry.year?.trim();
+  let month = months.indexOf(entry.month?.trim().slice(0, 3).toLowerCase()) + 1;
+  if (!year && entry.label.trim() === 'fund') {
+    const start = entry.note_jp?.match(/(\d{4})年(\d{1,2})月/);
+    if (start) {
+      year = start[1];
+      month = Number(start[2]);
+    }
+  }
+  if (!/^\d{4}$/.test(year) || month < 1 || month > 12) return null;
+  return Number(year) - (month < 4 ? 1 : 0);
+}
+
+function renderSummary(grouped) {
+  const container = document.getElementById('works-summary');
+  const labels = Object.keys(sectionHeadings).filter(label => grouped[label]?.length);
+  const total = labels.reduce((sum, label) => sum + grouped[label].length, 0);
+  if (!total) return;
+
+  const bilingual = (ja, en) => `<span data-lang="ja">${ja}</span><span data-lang="en">${en}</span>`;
+  const years = new Map();
+  let offset = 0;
+  const stops = labels.map(label => {
+    for (const entry of grouped[label]) {
+      const fy = fiscalYear(entry);
+      if (!years.has(fy)) years.set(fy, { total: 0 });
+      const row = years.get(fy);
+      row[label] = (row[label] || 0) + 1;
+      row.total++;
+    }
+    const start = offset;
+    offset += grouped[label].length;
+    return `${tailwind.colors[labelColors[label]][500]} ${start / total * 100}% ${offset / total * 100}%`;
+  });
+  const legend = labels.map(label => {
+    const count = grouped[label].length;
+    const title = sectionHeadings[label];
+    return `<li class="flex items-center gap-3">
+      <span class="w-3 h-3 rounded-sm shrink-0 bg-${labelColors[label]}-500"></span>
+      <span class="flex-1">${bilingual(title.ja, title.en)}</span>
+      <strong>${count}</strong>
+      <span class="w-14 text-right text-gray-600">${(100 * count / total).toFixed(1)}%</span>
+    </li>`;
+  }).join('');
+
+  const peak = Math.max(...Array.from(years.values(), row => row.total));
+  const bars = [...years.keys()].sort((a, b) => (a ?? Infinity) - (b ?? Infinity)).map(fy => {
+    const row = years.get(fy);
+    const segments = labels.filter(label => row[label]).map(label => {
+      const title = sectionHeadings[label];
+      return `<div class="bg-${labelColors[label]}-500 flex items-center justify-center text-xs font-semibold"
+        style="width:${100 * row[label] / peak}%" title="${title.ja} / ${title.en} (${row[label]})">
+        <span class="sr-only">${bilingual(title.ja, title.en)}</span>
+        <span class="bg-white/90 rounded px-1">${row[label]}</span>
+      </div>`;
+    }).join('');
+    return `<li class="flex items-center gap-3">
+      <span class="w-16">${fy === null ? bilingual('年度不明', 'Unknown') : 'FY' + fy}</span>
+      <div class="flex flex-1 h-7 rounded overflow-hidden bg-gray-50">${segments}</div>
+      <strong class="w-6 text-right">${row.total}</strong>
+    </li>`;
+  }).join('');
+
+  container.innerHTML = `
+    <h2 class="text-xl font-bold mb-6">${bilingual('カテゴリー別の業績', 'Works by category')}</h2>
+    <div class="flex flex-col sm:flex-row items-center gap-8">
+      <div class="w-48 h-48 shrink-0 rounded-full grid place-items-center" style="background:conic-gradient(${stops.join(',')})">
+        <div class="w-32 h-32 rounded-full bg-white flex flex-col justify-center items-center">
+          <span class="text-gray-500">${bilingual('合計', 'Total')}</span>
+          <strong class="text-3xl">${total}</strong>
+        </div>
+      </div>
+      <ul class="w-full space-y-3">${legend}</ul>
+    </div>
+    <h2 class="text-xl font-bold mt-10 mb-2">${bilingual('年度別の業績件数', 'Works by fiscal year')}</h2>
+    <p class="text-gray-600 mb-5">${bilingual('年度は4月から翌年3月まで。助成金等は開始年度に1件として集計しています。', 'Fiscal years run from April through March. Funding is counted once in its starting year.')}</p>
+    <ul class="space-y-3">${bars}</ul>`;
 }
 
 Papa.parse("csv/works.csv", {
