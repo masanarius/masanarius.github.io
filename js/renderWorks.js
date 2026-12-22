@@ -203,15 +203,8 @@ function renderCards(data, containerId) {
 
 function fiscalYear(entry) {
   const months = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
-  let year = entry.year?.trim();
-  let month = months.indexOf(entry.month?.trim().slice(0, 3).toLowerCase()) + 1;
-  if (!year && entry.label.trim() === 'fund') {
-    const start = entry.note_jp?.match(/(\d{4})年(\d{1,2})月/);
-    if (start) {
-      year = start[1];
-      month = Number(start[2]);
-    }
-  }
+  const year = entry.year?.trim();
+  const month = months.indexOf(entry.month?.trim().slice(0, 3).toLowerCase()) + 1;
   if (!/^\d{4}$/.test(year) || month < 1 || month > 12) return null;
   return Number(year) - (month < 4 ? 1 : 0);
 }
@@ -249,37 +242,55 @@ function renderSummary(grouped) {
   }).join('');
 
   const peak = Math.max(...Array.from(years.values(), row => row.total));
+  const grades = ['B1', 'B2', 'B3', 'B4', 'M1', 'M2', 'D1', 'D2', 'D3'];
+  const step = Math.ceil(peak / 5);
+  const ceiling = Math.ceil((peak + 1) / step) * step;
+  const grid = Array.from({ length: ceiling / step + 1 }, (_, i) => `
+    <div class="absolute inset-x-0 border-t border-gray-200" style="bottom:${100 * i * step / ceiling}%">
+      <span class="absolute right-full mr-2 -translate-y-1/2 text-xs text-gray-500">${i * step}</span>
+    </div>`).join('');
   const bars = [...years.keys()].sort((a, b) => (a ?? Infinity) - (b ?? Infinity)).map(fy => {
     const row = years.get(fy);
     const segments = labels.filter(label => row[label]).map(label => {
       const title = sectionHeadings[label];
       return `<div class="bg-${labelColors[label]}-500 flex items-center justify-center text-xs font-semibold"
-        style="width:${100 * row[label] / peak}%" title="${title.ja} / ${title.en} (${row[label]})">
+        style="height:${100 * row[label] / ceiling}%" title="${title.ja} / ${title.en} (${row[label]})">
         <span class="sr-only">${bilingual(title.ja, title.en)}</span>
-        <span class="bg-white/90 rounded px-1">${row[label]}</span>
+        <span class="bg-white/90 rounded px-1 leading-tight">${row[label]}</span>
       </div>`;
     }).join('');
-    return `<li class="flex items-center gap-3">
-      <span class="w-16">${fy === null ? bilingual('年度不明', 'Unknown') : 'FY' + fy}</span>
-      <div class="flex flex-1 h-7 rounded overflow-hidden bg-gray-50">${segments}</div>
-      <strong class="w-6 text-right">${row.total}</strong>
+    return `<li class="relative flex-1 min-w-0 text-center">
+      <div class="mx-auto h-full w-3/5 max-w-12 flex flex-col-reverse">
+        ${segments}
+        <strong class="mb-1">${row.total}</strong>
+      </div>
+      <div class="mt-2 text-xs font-medium">
+        ${fy === null ? bilingual('年度不明', 'Unknown') : 'FY' + fy}
+        <span class="block mt-1 text-gray-500">${grades[fy - 2018] || ''}</span>
+      </div>
     </li>`;
   }).join('');
 
   container.innerHTML = `
     <h2 class="text-xl font-bold mb-6">${bilingual('カテゴリー別の業績', 'Works by category')}</h2>
-    <div class="flex flex-col sm:flex-row items-center gap-8">
+    <div class="flex flex-col items-center gap-6">
       <div class="w-48 h-48 shrink-0 rounded-full grid place-items-center" style="background:conic-gradient(${stops.join(',')})">
         <div class="w-32 h-32 rounded-full bg-white flex flex-col justify-center items-center">
           <span class="text-gray-500">${bilingual('合計', 'Total')}</span>
           <strong class="text-3xl">${total}</strong>
         </div>
       </div>
-      <ul class="w-full space-y-3">${legend}</ul>
+      <ul class="w-full max-w-xl space-y-3">${legend}</ul>
     </div>
     <h2 class="text-xl font-bold mt-10 mb-2">${bilingual('年度別の業績件数', 'Works by fiscal year')}</h2>
     <p class="text-gray-600 mb-5">${bilingual('年度は4月から翌年3月まで。助成金等は開始年度に1件として集計しています。', 'Fiscal years run from April through March. Funding is counted once in its starting year.')}</p>
-    <ul class="space-y-3">${bars}</ul>`;
+    <div class="text-xs text-gray-600">${bilingual('件数', 'Count')}</div>
+    <div class="overflow-x-auto pt-4 pb-14">
+      <div class="relative ml-7 h-72 border-l border-gray-300" style="min-width:${years.size * 62}px">
+        ${grid}
+        <ul class="relative flex h-full">${bars}</ul>
+      </div>
+    </div>`;
 }
 
 Papa.parse("csv/works.csv", {
