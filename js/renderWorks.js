@@ -117,7 +117,7 @@ function createCard(entry) {
   `;
 }
 
-function createSectionHeading(text, color, lang, sectionId) {
+function createSectionHeading(titles, color, sectionId, count) {
   const wrapper = document.createElement('div');
   wrapper.className = 'relative pl-4 mt-0 mb-0 text-xl font-bold leading-tight flex items-center scroll-mt-24';
 
@@ -126,10 +126,19 @@ function createSectionHeading(text, color, lang, sectionId) {
   wrapper.appendChild(line);
 
   const heading = document.createElement('h2');
-  heading.className = 'm-0';
-  heading.setAttribute('data-lang', lang);
+  heading.className = 'm-0 flex w-full items-center justify-between gap-3';
   heading.id = sectionId;
-  heading.textContent = text;
+  for (const [lang, text] of Object.entries(titles)) {
+    const title = document.createElement('span');
+    title.setAttribute('data-lang', lang);
+    title.textContent = text;
+    heading.appendChild(title);
+  }
+
+  const total = document.createElement('span');
+  total.className = `shrink-0 text-${color}-500`;
+  total.textContent = String(count);
+  heading.appendChild(total);
 
   wrapper.appendChild(heading);
   return wrapper;
@@ -152,8 +161,6 @@ function renderCards(data, containerId) {
     const entries = grouped[label];
     if (!entries) return;
 
-    const headingJp = sectionHeadings[label]?.ja || '';
-    const headingEn = sectionHeadings[label]?.en || '';
     const color = labelColors[label] || 'gray';
 
     const sectionId = `section-${label}`;
@@ -161,8 +168,7 @@ function renderCards(data, containerId) {
 
     const sectionWrapper = document.createElement('div');
 
-    const headingJpElem = createSectionHeading(headingJp, color, 'ja', sectionId);
-    const headingEnElem = createSectionHeading(headingEn, color, 'en', sectionId);
+    const heading = createSectionHeading(sectionHeadings[label], color, sectionId, entries.length);
 
     const section = document.createElement('div');
     section.className = 'space-y-6';
@@ -189,8 +195,7 @@ function renderCards(data, containerId) {
 
     renderSection();
 
-    sectionWrapper.appendChild(headingJpElem);
-    sectionWrapper.appendChild(headingEnElem);
+    sectionWrapper.appendChild(heading);
     sectionWrapper.appendChild(section);
     buttonWrapper.appendChild(button);
     sectionWrapper.appendChild(buttonWrapper);
