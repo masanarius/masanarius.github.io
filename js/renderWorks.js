@@ -272,22 +272,26 @@ function renderSummary(grouped) {
   }).join('');
 
   container.innerHTML = `
-    <h2 class="text-xl font-bold mb-6">${bilingual('カテゴリー別の業績', 'Works by category')}</h2>
-    <div class="flex flex-col items-center gap-6">
-      <div class="w-48 h-48 shrink-0 rounded-full grid place-items-center" style="background:conic-gradient(${stops.join(',')})">
-        <div class="w-32 h-32 rounded-full bg-white flex flex-col justify-center items-center">
-          <span class="text-gray-500">${bilingual('合計', 'Total')}</span>
-          <strong class="text-3xl">${total}</strong>
+    <div class="min-w-0">
+      <h2 class="text-xl font-bold mb-6">${bilingual('カテゴリー別の業績', 'Works by category')}</h2>
+      <div class="flex flex-col items-center gap-6">
+        <div class="w-48 h-48 shrink-0 rounded-full grid place-items-center" style="background:conic-gradient(${stops.join(',')})">
+          <div class="w-32 h-32 rounded-full bg-white flex flex-col justify-center items-center">
+            <span class="text-gray-500">${bilingual('合計', 'Total')}</span>
+            <strong class="text-3xl">${total}</strong>
+          </div>
         </div>
+        <ul class="w-full max-w-xl space-y-3">${legend}</ul>
       </div>
-      <ul class="w-full max-w-xl space-y-3">${legend}</ul>
     </div>
-    <h2 class="text-xl font-bold mt-10 mb-5">${bilingual('年度別の業績件数', 'Works by fiscal year')}</h2>
-    <div class="text-xs text-gray-600">${bilingual('件数', 'Count')}</div>
-    <div class="overflow-x-auto pt-4 pb-14">
-      <div class="relative ml-7 h-72 border-l border-gray-300" style="min-width:${years.size * 62}px">
-        ${grid}
-        <ul class="relative flex h-full">${bars}</ul>
+    <div class="min-w-0">
+      <h2 class="text-xl font-bold mb-6">${bilingual('年度別の業績件数', 'Works by fiscal year')}</h2>
+      <div class="text-xs text-gray-600">${bilingual('件数', 'Count')}</div>
+      <div class="overflow-x-auto pt-4 pb-14">
+        <div class="relative ml-7 h-72 lg:h-96 border-l border-gray-300" style="min-width:${years.size * 62}px">
+          ${grid}
+          <ul class="relative flex h-full">${bars}</ul>
+        </div>
       </div>
     </div>`;
 }
