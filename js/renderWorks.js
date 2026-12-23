@@ -253,10 +253,9 @@ function renderSummary(grouped) {
     const row = years.get(fy);
     const segments = labels.filter(label => row[label]).map(label => {
       const title = sectionHeadings[label];
-      return `<div class="bg-${labelColors[label]}-500 flex items-center justify-center text-xs font-semibold"
+      return `<div class="bg-${labelColors[label]}-500"
         style="height:${100 * row[label] / ceiling}%" title="${title.ja} / ${title.en} (${row[label]})">
-        <span class="sr-only">${bilingual(title.ja, title.en)}</span>
-        <span class="bg-white/90 rounded px-1 leading-tight">${row[label]}</span>
+        <span class="sr-only">${bilingual(title.ja, title.en)} ${row[label]}</span>
       </div>`;
     }).join('');
     return `<li class="relative flex-1 min-w-0 text-center">
@@ -272,14 +271,14 @@ function renderSummary(grouped) {
   }).join('');
 
   // Keep the two-column layout with the markup that groups each chart and its heading.
-  container.classList.add('grid', 'gap-10', 'lg:-mx-12', 'lg:grid-cols-[1fr_1.9fr]',
-    'xl:-mx-32', 'xl:grid-cols-[2fr_3fr]');
+  container.classList.add('grid', 'gap-10', 'lg:-mx-12', 'lg:grid-cols-[18rem_1fr]',
+    'xl:-mx-32', 'xl:grid-cols-[20rem_1fr]');
   container.innerHTML = `
     <div class="min-w-0">
       <h2 class="text-xl font-bold mb-6">${bilingual('カテゴリー別の業績', 'Works by category')}</h2>
       <div class="flex flex-col items-center gap-6">
-        <div class="w-48 h-48 shrink-0 rounded-full grid place-items-center" style="background:conic-gradient(${stops.join(',')})">
-          <div class="w-32 h-32 rounded-full bg-white flex flex-col justify-center items-center">
+        <div class="w-48 h-48 lg:w-44 lg:h-44 shrink-0 rounded-full grid place-items-center" style="background:conic-gradient(${stops.join(',')})">
+          <div class="w-32 h-32 lg:w-28 lg:h-28 rounded-full bg-white flex flex-col justify-center items-center">
             <span class="text-gray-500">${bilingual('合計', 'Total')}</span>
             <strong class="text-3xl">${total}</strong>
           </div>
