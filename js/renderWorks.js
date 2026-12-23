@@ -271,6 +271,9 @@ function renderSummary(grouped) {
     </li>`;
   }).join('');
 
+  // Keep the two-column layout with the markup that groups each chart and its heading.
+  container.classList.add('grid', 'gap-10', 'lg:-mx-12', 'lg:grid-cols-[1fr_1.9fr]',
+    'xl:-mx-32', 'xl:grid-cols-[2fr_3fr]');
   container.innerHTML = `
     <div class="min-w-0">
       <h2 class="text-xl font-bold mb-6">${bilingual('カテゴリー別の業績', 'Works by category')}</h2>
